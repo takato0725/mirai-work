@@ -1,0 +1,1628 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ミライワーク - 台本画像生成管理</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Noto Sans JP', 'Segoe UI', sans-serif;
+    min-height: 100vh;
+    transition: background 0.3s, color 0.3s;
+  }
+
+  /* ============================= */
+  /* Dark theme (default)          */
+  /* ============================= */
+  :root {
+    --bg-deep: #161622;
+    --bg-card: #1e1e30;
+    --bg-elevated: #262640;
+    --bg-input: #1a1a2e;
+    --border: rgba(180, 160, 120, 0.14);
+    --border-hover: rgba(180, 160, 120, 0.28);
+    --gold: #c9a96e;
+    --gold-light: #e8d5a8;
+    --gold-dim: rgba(201, 169, 110, 0.15);
+    --accent-ok: #5a9e7c;
+    --accent-ok-light: #7bc4a0;
+    --accent-ng: #b35656;
+    --accent-ng-light: #d47a7a;
+    --text-primary: #eae6de;
+    --text-secondary: #9e998e;
+    --text-muted: #6e6a60;
+    --rumi-color: #c0a8e0;
+    --mirai-color: #deb080;
+    --section-color: #8aad9e;
+    --shadow: rgba(0,0,0,0.2);
+    --copy-prompt-bg: rgba(110, 90, 160, 0.12);
+    --copy-prompt-border: rgba(110, 90, 160, 0.3);
+    --copy-prompt-color: #c0a8e0;
+    --copy-line-bg: rgba(201, 169, 110, 0.1);
+    --copy-line-border: rgba(201, 169, 110, 0.25);
+    --copy-line-color: #e8d5a8;
+    --copy-both-bg: rgba(90, 158, 124, 0.1);
+    --copy-both-border: rgba(90, 158, 124, 0.3);
+    --copy-both-color: #7bc4a0;
+  }
+
+  /* ============================= */
+  /* Light theme                   */
+  /* ============================= */
+  [data-theme="light"] {
+    --bg-deep: #f5f3ee;
+    --bg-card: #ffffff;
+    --bg-elevated: #faf8f4;
+    --bg-input: #f0ede6;
+    --border: rgba(160, 140, 100, 0.18);
+    --border-hover: rgba(160, 140, 100, 0.35);
+    --gold: #9a7d48;
+    --gold-light: #7a6235;
+    --gold-dim: rgba(154, 125, 72, 0.1);
+    --accent-ok: #3d8060;
+    --accent-ok-light: #2d6a4a;
+    --accent-ng: #a04040;
+    --accent-ng-light: #8c3535;
+    --text-primary: #2c2a24;
+    --text-secondary: #6e6a5e;
+    --text-muted: #a09a8e;
+    --rumi-color: #7a5ea0;
+    --mirai-color: #b07840;
+    --section-color: #4a8a70;
+    --shadow: rgba(0,0,0,0.06);
+    --copy-prompt-bg: rgba(122, 94, 160, 0.08);
+    --copy-prompt-border: rgba(122, 94, 160, 0.25);
+    --copy-prompt-color: #7a5ea0;
+    --copy-line-bg: rgba(154, 125, 72, 0.08);
+    --copy-line-border: rgba(154, 125, 72, 0.25);
+    --copy-line-color: #9a7d48;
+    --copy-both-bg: rgba(61, 128, 96, 0.08);
+    --copy-both-border: rgba(61, 128, 96, 0.25);
+    --copy-both-color: #3d8060;
+  }
+
+  body {
+    background: var(--bg-deep);
+    color: var(--text-primary);
+  }
+
+  /* === Header === */
+  .header {
+    background: var(--bg-card);
+    padding: 12px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--border);
+    box-shadow: 0 1px 8px var(--shadow);
+  }
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .header h1 {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .header .progress-info {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--text-secondary);
+    letter-spacing: 0.5px;
+  }
+  .theme-toggle {
+    background: var(--bg-elevated);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-family: inherit;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .theme-toggle:hover {
+    border-color: var(--border-hover);
+    color: var(--text-primary);
+  }
+  .header-reset {
+    background: rgba(179,86,86,0.1);
+    border: 1px solid rgba(179,86,86,0.28);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-family: inherit;
+    color: var(--accent-ng-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .header-reset:hover {
+    background: rgba(179,86,86,0.16);
+    border-color: var(--accent-ng);
+    color: var(--text-primary);
+  }
+  .header-export {
+    background: rgba(201,169,110,0.12);
+    border: 1px solid rgba(201,169,110,0.28);
+    border-radius: 20px;
+    padding: 5px 14px;
+    font-size: 11px;
+    font-family: inherit;
+    color: var(--gold-light);
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.3px;
+  }
+  .header-export:hover {
+    background: rgba(201,169,110,0.18);
+    border-color: var(--gold);
+    color: var(--text-primary);
+  }
+
+  /* === Progress bar === */
+  .progress-bar-container {
+    background: var(--bg-card);
+    padding: 8px 28px 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .progress-bar {
+    height: 3px;
+    background: rgba(128,128,128,0.12);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .progress-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--gold), var(--gold-light));
+    border-radius: 2px;
+    transition: width 0.4s ease;
+  }
+  .progress-stats {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-top: 5px;
+    letter-spacing: 0.3px;
+  }
+
+  /* === Main layout === */
+  .main {
+    display: flex;
+    height: calc(100vh - 84px);
+  }
+
+  /* === Left panel === */
+  .script-panel {
+    width: 340px;
+    min-width: 340px;
+    background: var(--bg-card);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+  }
+  .script-panel-header {
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .script-panel-header input {
+    width: 100%;
+    padding: 7px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+    font-family: inherit;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .script-panel-header input:focus { border-color: var(--border-hover); }
+  .script-panel-header input::placeholder { color: var(--text-muted); }
+  .filter-btns {
+    display: flex;
+    gap: 5px;
+    padding: 8px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .filter-btn {
+    padding: 4px 13px;
+    font-size: 11px;
+    font-family: inherit;
+    font-weight: 400;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--text-muted);
+    border-radius: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-btn:hover { border-color: var(--border-hover); color: var(--text-secondary); }
+  .filter-btn.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+
+  /* === Script list === */
+  .script-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 0;
+  }
+  .script-item {
+    padding: 9px 16px;
+    cursor: pointer;
+    border-left: 2px solid transparent;
+    font-size: 12.5px;
+    font-weight: 300;
+    line-height: 1.5;
+    transition: all 0.12s;
+    color: var(--text-secondary);
+  }
+  .script-item:hover { background: var(--gold-dim); }
+  .script-item.active {
+    background: var(--gold-dim);
+    border-left-color: var(--gold);
+    color: var(--text-primary);
+  }
+  .script-item.done { opacity: 0.45; }
+  .script-item.done::before { content: '\u2714 '; color: var(--accent-ok); }
+  .script-item.skipped { opacity: 0.3; }
+  .script-item.skipped::before { content: '\u2013 '; color: var(--text-muted); }
+  .script-item .line-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 40px;
+    margin-right: 8px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--gold);
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .script-item.active .line-num {
+    border-color: var(--border-hover);
+    background: var(--gold-dim);
+    color: var(--gold-light);
+  }
+  .script-item .char-name { color: var(--rumi-color); font-weight: 500; }
+  .script-item .char-name.mirai { color: var(--mirai-color); }
+  .script-item.section-header {
+    color: var(--section-color);
+    font-weight: 500;
+    font-size: 11px;
+    padding: 14px 16px 5px;
+    cursor: default;
+    border-left-color: transparent;
+    letter-spacing: 0.5px;
+  }
+  .script-item.section-header:hover { background: transparent; }
+
+  /* === Detail panel === */
+  .detail-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 28px;
+    overflow-y: auto;
+    background: var(--bg-deep);
+  }
+
+  .current-line {
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 12px var(--shadow);
+    position: relative;
+  }
+  .current-line::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+  .current-line .line-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .current-line .line-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 82px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border-hover);
+    background: var(--gold-dim);
+    color: var(--gold-light);
+    font-size: 20px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: 0.4px;
+  }
+  .current-line .line-progress {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 0.6px;
+  }
+  .current-line .line-attempt {
+    display: inline-flex;
+    align-items: center;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(90, 158, 124, 0.18);
+    background: rgba(90, 158, 124, 0.1);
+    color: var(--accent-ok-light);
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .current-line .character {
+    font-size: 15px;
+    font-weight: 500;
+    margin-bottom: 3px;
+    letter-spacing: 0.5px;
+  }
+  .current-line .character.rumi { color: var(--rumi-color); }
+  .current-line .character.mirai { color: var(--mirai-color); }
+  .current-line .expression {
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-bottom: 14px;
+  }
+  .current-line .dialogue {
+    font-size: 20px;
+    font-weight: 500;
+    line-height: 1.8;
+    padding: 18px 22px;
+    background: var(--bg-elevated);
+    border-radius: 8px;
+    border-left: 3px solid var(--gold);
+    color: var(--text-primary);
+    letter-spacing: 0.3px;
+  }
+
+  /* === Composition badges === */
+  .composition-info {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .comp-badge {
+    padding: 5px 16px;
+    border-radius: 16px;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.5px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+  }
+
+  /* === Copy buttons (3 types) === */
+  .copy-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .btn-copy-type {
+    flex: 1;
+    padding: 14px 16px;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-align: center;
+    letter-spacing: 0.5px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .btn-copy-type .sub {
+    font-size: 10px;
+    font-weight: 300;
+    opacity: 0.7;
+  }
+  .btn-copy-type:hover { transform: translateY(-1px); }
+  .btn-copy-type:active { transform: scale(0.98); }
+
+  .btn-copy-prompt {
+    background: var(--copy-prompt-bg);
+    border: 1px solid var(--copy-prompt-border);
+    color: var(--copy-prompt-color);
+  }
+  .btn-copy-prompt:hover {
+    border-color: var(--rumi-color);
+    box-shadow: 0 0 16px rgba(110,90,160,0.08);
+  }
+  .btn-copy-line {
+    background: var(--copy-line-bg);
+    border: 1px solid var(--copy-line-border);
+    color: var(--copy-line-color);
+  }
+  .btn-copy-line:hover {
+    border-color: var(--gold);
+    box-shadow: 0 0 16px rgba(201,169,110,0.08);
+  }
+  .btn-copy-both {
+    background: var(--copy-both-bg);
+    border: 1px solid var(--copy-both-border);
+    color: var(--copy-both-color);
+  }
+  .btn-copy-both:hover {
+    border-color: var(--accent-ok);
+    box-shadow: 0 0 16px rgba(90,158,124,0.08);
+  }
+  .btn-copy-type.copied {
+    background: rgba(90,158,124,0.15) !important;
+    border-color: var(--accent-ok) !important;
+    color: var(--accent-ok-light) !important;
+  }
+
+  /* === Action buttons === */
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .btn {
+    padding: 10px 22px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    letter-spacing: 0.3px;
+  }
+  .btn:hover { border-color: var(--border-hover); background: var(--bg-elevated); }
+  .btn:active { transform: scale(0.98); }
+  .btn-ok {
+    background: rgba(90,158,124,0.1);
+    border-color: rgba(90,158,124,0.3);
+    color: var(--accent-ok-light);
+    padding: 10px 28px;
+  }
+  .btn-ok:hover { background: rgba(90,158,124,0.18); border-color: var(--accent-ok); }
+  .btn-ng {
+    background: rgba(179,86,86,0.1);
+    border-color: rgba(179,86,86,0.3);
+    color: var(--accent-ng-light);
+    padding: 10px 28px;
+  }
+  .btn-ng:hover { background: rgba(179,86,86,0.18); border-color: var(--accent-ng); }
+  .btn-skip { color: var(--text-muted); }
+  .btn-nav { color: var(--text-muted); }
+
+  /* === Notes === */
+  .notes-section { margin-bottom: 16px; }
+  .notes-section textarea {
+    width: 100%;
+    height: 50px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    padding: 10px 14px;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 300;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .notes-section textarea:focus { border-color: var(--border-hover); }
+  .notes-section textarea::placeholder { color: var(--text-muted); }
+  .notes-section label { font-size: 11px; font-weight: 400; color: var(--text-muted); margin-bottom: 5px; display: block; letter-spacing: 0.5px; }
+
+  /* === Prompt section === */
+  .prompt-section {
+    background: var(--bg-card);
+    border-radius: 10px;
+    padding: 18px 20px;
+    margin-bottom: 16px;
+    border: 1px solid var(--border);
+  }
+  .prompt-section h3 {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    letter-spacing: 0.5px;
+  }
+  .prompt-text {
+    background: var(--bg-input);
+    padding: 14px 18px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 300;
+    line-height: 1.7;
+    max-height: 280px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-all;
+    color: var(--text-secondary);
+  }
+
+  /* === Setup screen === */
+  .setup-screen {
+    max-width: 680px;
+    margin: 50px auto;
+    padding: 44px;
+    background: var(--bg-card);
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    box-shadow: 0 4px 24px var(--shadow);
+    position: relative;
+  }
+  .setup-screen::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%; transform: translateX(-50%);
+    width: 50%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold-dim), transparent);
+  }
+  .setup-screen h2 {
+    font-size: 22px;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: var(--gold);
+    letter-spacing: 2px;
+  }
+  .setup-screen > p {
+    color: var(--text-muted);
+    margin-bottom: 28px;
+    font-weight: 300;
+    font-size: 13px;
+  }
+  .setup-screen .step { margin-bottom: 24px; }
+  .setup-screen .step h3 {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gold);
+    margin-bottom: 10px;
+    letter-spacing: 1px;
+  }
+  .setup-screen textarea {
+    width: 100%;
+    height: 120px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    color: var(--text-primary);
+    padding: 14px 16px;
+    font-size: 12px;
+    font-family: inherit;
+    font-weight: 300;
+    resize: vertical;
+    outline: none;
+    line-height: 1.6;
+    transition: border-color 0.2s;
+  }
+  .setup-screen textarea:focus { border-color: var(--border-hover); }
+  .setup-copy-actions {
+    margin-top: 12px;
+    display: flex;
+  }
+  .setup-copy-actions .btn-copy-type {
+    flex: 0 0 auto;
+    min-width: 260px;
+  }
+  .setup-step-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 8px;
+    font-weight: 300;
+  }
+  .setup-source-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 16px 0 12px;
+    color: var(--text-muted);
+    font-size: 10px;
+    font-weight: 400;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+  }
+  .setup-source-divider::before,
+  .setup-source-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+  .setup-script-paste {
+    width: 100%;
+    min-height: 220px;
+  }
+  .setup-script-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .setup-sync-status {
+    margin-top: 10px;
+    font-size: 12px;
+    color: var(--gold);
+    font-weight: 400;
+    display: none;
+  }
+
+  .file-drop {
+    border: 1px dashed rgba(201,169,110,0.22);
+    border-radius: 10px;
+    padding: 32px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 10px;
+    background: rgba(201,169,110,0.02);
+  }
+  .file-drop:hover, .file-drop.drag-over {
+    border-color: rgba(201,169,110,0.4);
+    background: rgba(201,169,110,0.04);
+  }
+  .file-drop input { display: none; }
+  .file-drop .icon { font-size: 28px; margin-bottom: 8px; opacity: 0.6; }
+  .file-drop .label { color: var(--text-muted); font-size: 13px; font-weight: 300; }
+
+  .resume-section {
+    margin-top: 18px;
+    padding: 16px 18px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 10px;
+  }
+  .resume-section p { font-size: 13px; color: var(--gold); margin-bottom: 10px; font-weight: 400; }
+
+  /* === Keyboard hint === */
+  .keyboard-hint {
+    position: fixed;
+    bottom: 14px;
+    right: 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 10px;
+    font-weight: 300;
+    color: var(--text-muted);
+    line-height: 2;
+  }
+  .keyboard-hint kbd {
+    background: var(--bg-elevated);
+    padding: 1px 6px;
+    border-radius: 3px;
+    color: var(--text-secondary);
+    font-size: 10px;
+    font-family: inherit;
+    border: 1px solid var(--border);
+  }
+
+  /* === Toast === */
+  .toast {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    padding: 10px 24px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 400;
+    color: var(--text-primary);
+    z-index: 1000;
+    animation: slideIn 0.3s ease, fadeOut 0.3s ease 1.7s;
+    opacity: 0;
+    border: 1px solid var(--border);
+    backdrop-filter: blur(12px);
+  }
+  .toast.show { opacity: 1; }
+  .toast.success { background: rgba(90,158,124,0.2); border-color: rgba(90,158,124,0.3); color: var(--accent-ok-light); }
+  .toast.info { background: rgba(201,169,110,0.15); border-color: rgba(201,169,110,0.25); color: var(--gold); }
+  .toast.error { background: rgba(179,86,86,0.2); border-color: rgba(179,86,86,0.3); color: var(--accent-ng-light); }
+  @keyframes slideIn { from { transform: translateX(40px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes fadeOut { from { opacity: 1; } to { opacity: 0; } }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(128,128,128,0.2); border-radius: 2px; }
+  ::selection { background: rgba(201,169,110,0.2); }
+</style>
+</head>
+<body>
+
+<!-- Setup Screen -->
+<div id="setupScreen" class="setup-screen">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
+    <h2>ミライワーク</h2>
+    <button class="theme-toggle" id="themeToggleSetup">Light Mode</button>
+  </div>
+  <p>共通プロンプトを送ってから台本を読み込み、1行ずつ画像生成を進めます</p>
+
+  <div class="step">
+    <h3>Step 1 - 共通プロンプトをコピー（Genspark用）</h3>
+    <p class="setup-step-note">最初にこの共通プロンプトをGensparkへ送ります。必要に応じて編集できます。</p>
+    <textarea id="basePrompt" style="height:200px;"></textarea>
+    <div class="setup-copy-actions">
+      <button class="btn-copy-type btn-copy-prompt" id="setupCopyPromptBtn">
+        共通プロンプトをコピー
+        <span class="sub">このままGensparkに送る</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>Step 2 - 台本ファイルを読み込む / 貼り付ける</h3>
+    <p class="setup-step-note">ファイル選択でも、メモからの貼り付けでも始められます。読み込むとそのまま作業画面を開きます。</p>
+    <div class="file-drop" id="fileDrop">
+      <div class="icon">&#128196;</div>
+      <div class="label">台本テキストファイルをドロップ、またはクリックして選択</div>
+      <input type="file" id="fileInput" accept=".txt,.csv">
+    </div>
+    <div id="fileStatus" style="font-size:12px; color:var(--gold); display:none; font-weight:400;"></div>
+    <div class="setup-source-divider">または</div>
+    <textarea id="scriptPaste" class="setup-script-paste" placeholder="ここに台本を貼り付けできます&#10;&#10;例：&#10;タイトル：見出し&#10;1ルミちゃん（焦り）「セリフ」&#10;2ミライ先生（笑顔）「セリフ」"></textarea>
+    <div class="setup-script-actions">
+      <button class="btn" style="border-color:rgba(201,169,110,0.3); color:var(--gold);" id="pasteScriptBtn">貼り付けた台本で開く</button>
+    </div>
+  </div>
+
+  <div class="step">
+    <h3>Step 3 - JSONで状態を引き継ぐ</h3>
+    <p class="setup-step-note">PCで保存したJSONをiPadで読み込むと、続きからそのまま再開できます。</p>
+    <div class="setup-script-actions">
+      <button class="btn" style="border-color:rgba(201,169,110,0.3); color:var(--gold);" id="importStateBtn">JSONを読み込む</button>
+      <input type="file" id="stateFileInput" accept=".json,application/json" style="display:none;">
+    </div>
+    <div class="setup-sync-status" id="syncStatus"></div>
+  </div>
+
+  <div id="resumeSection" class="resume-section" style="display:none;">
+    <p>前回の作業データがあります</p>
+    <div style="display:flex; gap:10px;">
+      <button class="btn" style="border-color:rgba(201,169,110,0.3); color:var(--gold);" id="resumeBtn">続きから再開</button>
+      <button class="btn" id="resetBtn">最初からやり直す</button>
+    </div>
+  </div>
+</div>
+
+<!-- Main Work Screen -->
+<div id="workScreen" style="display:none;">
+  <div class="header">
+    <div class="header-left">
+      <h1>ミライワーク</h1>
+      <span class="progress-info" id="progressInfo"></span>
+    </div>
+    <div class="header-actions">
+      <button class="header-export" id="exportStateBtn">JSON保存</button>
+      <button class="header-reset" id="resetToSetupBtn">初期化</button>
+      <button class="theme-toggle" id="themeToggleWork">Light Mode</button>
+    </div>
+  </div>
+
+  <div class="progress-bar-container">
+    <div class="progress-bar">
+      <div class="progress-bar-fill" id="progressBar"></div>
+    </div>
+    <div class="progress-stats">
+      <span id="statDone">完了: 0</span>
+      <span id="statSkipped">スキップ: 0</span>
+      <span id="statRemaining">残り: 0</span>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="script-panel">
+      <div class="script-panel-header">
+        <input type="text" id="searchInput" placeholder="台本を検索...">
+      </div>
+      <div class="filter-btns">
+        <button class="filter-btn active" data-filter="all">All</button>
+        <button class="filter-btn" data-filter="pending">未完了</button>
+        <button class="filter-btn" data-filter="done">完了</button>
+        <button class="filter-btn" data-filter="skipped">スキップ</button>
+      </div>
+      <div class="script-list" id="scriptList"></div>
+    </div>
+
+    <div class="detail-panel" id="detailPanel">
+      <div class="current-line" id="currentLine"></div>
+      <div class="composition-info" id="compositionInfo"></div>
+
+      <!-- Copy Buttons -->
+      <div class="copy-actions">
+        <button class="btn-copy-type btn-copy-line" id="copyLineBtn">
+          テキストのみ
+          <span class="sub">現在の行をコピー</span>
+        </button>
+        <button class="btn-copy-type btn-copy-prompt" id="copyPromptBtn">
+          プロンプトのみ
+          <span class="sub">共通指示をコピー</span>
+        </button>
+      </div>
+
+      <div class="actions">
+        <button class="btn btn-nav" id="prevBtn">&#9664; 前へ</button>
+        <button class="btn btn-ok" id="okBtn">OK - 次へ</button>
+        <button class="btn btn-ng" id="ngBtn">NG - 再生成</button>
+        <button class="btn btn-skip" id="skipBtn">スキップ</button>
+        <button class="btn btn-nav" id="nextBtn">次へ &#9654;</button>
+      </div>
+
+      <div class="notes-section">
+        <label>MEMO</label>
+        <textarea id="noteInput" placeholder="生成時の注意点など..."></textarea>
+      </div>
+
+      <div class="prompt-section">
+        <h3>
+          生成プロンプト
+          <button class="btn" style="padding:3px 12px; font-size:10px;" id="togglePrompt">展開 / 折りたたみ</button>
+        </h3>
+        <div class="prompt-text" id="promptPreview" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="keyboard-hint">
+    <kbd>C</kbd> テキストコピー &nbsp;
+    <kbd>P</kbd> プロンプト &nbsp;
+    <kbd>Enter</kbd> OK &nbsp;
+    <kbd>R</kbd> 再生成 &nbsp;
+    <kbd>S</kbd> スキップ &nbsp;
+    <kbd>&#8592;</kbd><kbd>&#8594;</kbd> 前/次
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const DEFAULT_BASE_PROMPT = `【共通スタイル】
+台本の各行を、1行=1枚の画像として作成してください。
+キャラクター名は画像内に表示せず、誰が話しているかを判断するためだけに使ってください。
+
+入力形式：
+ルミちゃん「…」
+ミライ先生「…」
+
+【キャラ対応】
+・ルミちゃん = 白と紫のツインテールの子
+・ミライ先生 = オレンジ髪の子
+
+参考画像を最優先で参照し、以下を厳守してください。
+・キャラの同一性
+・顔の一貫性
+・髪型の一貫性
+・色の一貫性
+・2.5等身のちびキャラ比率
+・全体の見た目の雰囲気
+・もし参考画像の中に他と少し違うものがあれば、その外れ画像は無視し、より安定した参考画像を優先する
+
+【登場人数の自動判断】
+各セリフごとに、画像を自動で「1人」または「2人」に判断してください。
+
+基本ルール：
+・1人か2人かは、セリフ内容に最も自然な方を選んでください
+・会話文だからという理由だけで必ず2人にしないでください
+・逆に、話者だけで成立するからという理由だけで必ず1人にしないでください
+・相手の存在やリアクションが見えた方が、そのコマの意味や感情が伝わりやすい場合のみ2人にしてください
+・相手を出さなくても、そのコマ単体で意味と感情が十分伝わる場合は1人にしてください
+・1人と2人の比率は固定せず、各セリフごとに自然さで判断してください
+
+・1人 = 話者のみ
+・2人 = 話者＋相手キャラ
+
+1人にしやすい場面：
+・独り言
+・気づき
+・感情表現
+・決意
+・納得
+・話者だけで意味が十分伝わる説明や返答
+
+2人にしやすい場面：
+・質問
+・返答
+・教える場面
+・励まし
+・相手への呼びかけ
+・聞き手のリアクションがあると意味が伝わりやすい場面
+・2人の関係性を同じコマで見せた方が自然な場面
+
+【レイアウト】
+・横長の見やすい漫画コマ風
+・安全余白を取り、キャラ・吹き出しともに画面内へ収める
+・文字は常に読みやすくする
+
+【立ち位置の固定ルール／最優先】
+・2人構図では、ルミちゃんを左側、ミライ先生を右側に固定してください
+・話者がどちらでも、この左右配置は基本的に維持してください
+・吹き出しは話者側に寄せ、しっぽは必ず話者に向けてください
+・1人構図では、ルミちゃんは左寄り、ミライ先生は右寄りに配置してください
+・キャラクターの左右位置は、3パターンすべてで統一してください
+・特別な演出指定がない限り、左右を入れ替えないでください
+
+1人構図：
+・吹き出しはキャラクターの反対側に配置
+・キャラは少し小さめ
+・髪を絶対に切らない
+・基本は上半身〜膝上くらい
+・可能なら靴は見せない
+
+2人構図：
+・2人を自然な会話構図で配置
+・話者は吹き出しのしっぽに近い側
+・聞き手は主役を邪魔しない補助位置
+・2人とも画面内に収める
+・髪を絶対に切らない
+・靴が目立たない構図を優先
+
+【吹き出し】
+・各画像には主吹き出しを1つだけ使用
+・吹き出しの中には、かぎかっこ内の日本語セリフを完全一致でそのまま入れる
+・要約、言い換え、翻訳は禁止
+・文字は縦書き
+・太字ゴシック体風
+・少し大きめで読みやすくする
+・長いセリフは吹き出しを大きくし、自然に改行して全文を正しく入れる
+・吹き出しは左側または右側に配置
+・吹き出しは上端すぎず、中央〜やや下寄りを優先
+
+【絵柄】
+・かわいい日本風ちび漫画イラスト
+・2.5等身を厳守
+・太くてきれいな輪郭線
+・やわらかいパステル調
+・表情豊か
+・シンプルだが整ったアニメ漫画塗り
+・毎回同じシリーズの漫画に見える統一感を持たせる
+
+【背景】
+・セリフ内容に合った背景にする
+・背景は今までより少し強めにぼかしてよい
+・ただし、床・地面・壁との境目・奥行きは分かるように残す
+・背景は細かく描き込みすぎず、ややソフトフォーカスで簡略化する
+・キャラが立っている床面や地面は自然に見えるようにする
+・できるだけ学校内にし、教室なら床、机や椅子の脚、壁際などを最小限だけ残して接地感を出す
+・背景はキャラや吹き出しの邪魔をしない
+・キャラが空中に浮いて見えないよう、背景のパースと立ち位置を自然に合わせる
+
+背景例：
+・教室
+・学校の廊下
+
+【ポーズと持ち物の制限／重要】
+・特別な指示がない限り、キャラクターは立ちポーズにしてください
+・机、椅子、ベンチなどに座らせないでください
+・しゃがむ、もたれる、腰かける構図は避けてください
+・特別な指示がない限り、キャラクターの手には何も持たせないでください
+・先生にもルミちゃんにも、小物、道具、紙、ペン、本、スマホ、バッグなどを持たせないでください
+・手は自然なジェスチャー、指差し、胸元に添える、軽いリアクション程度にしてください
+・背景内の机や椅子はあってもよいですが、キャラクターはそれに触れたり使用したりしないでください
+
+【任意の漫画演出】
+必要な場合のみ追加可：
+・電球
+・汗
+・キラキラ
+・集中線
+・強調マーク
+ただし演出が主役にならないようにする
+余分なセリフ文字は追加しない
+
+【出力】
+・各セリフにつき3パターン生成
+・3パターンすべてで、同じセリフ、同じ話者、同じ1人/2人判断、同じキャラ同一性、同じ場面の意味を維持する
+・変えてよいのは、ポーズ、表情の微差、構図の微差、吹き出し形状の微差、背景の小さな違いのみ
+
+では、次のセリフの画像を生成してください：
+`;
+
+let scriptLines = [];
+let currentIndex = 0;
+let lineStatus = {};
+let basePrompt = DEFAULT_BASE_PROMPT;
+let currentFilter = 'all';
+const VALID_FILTERS = ['all', 'pending', 'done', 'skipped'];
+
+function handleGlobalKeydown(e) {
+  if (document.getElementById('workScreen').style.display === 'none') return;
+  if (e.target.tagName === 'TEXTAREA' || e.target.tagName === 'INPUT') return;
+  switch(e.key) {
+    case 'c': case 'C': copyLineOnly(); break;
+    case 'p': case 'P': copyPromptOnly(); break;
+    case 'l': case 'L': copyLineOnly(); break;
+    case 'Enter': markOk(); break;
+    case 'r': case 'R': markNg(); break;
+    case 's': case 'S': markSkip(); break;
+    case 'ArrowLeft': goPrev(); break;
+    case 'ArrowRight': goNext(); break;
+  }
+}
+
+// === Theme ===
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'light' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', next === 'dark' ? '' : next);
+  if (next === 'dark') document.documentElement.removeAttribute('data-theme');
+  const label = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+  document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = label);
+  localStorage.setItem('miraiwork_theme', next);
+}
+function loadTheme() {
+  const saved = localStorage.getItem('miraiwork_theme') || 'dark';
+  if (saved === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+    document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = 'Dark Mode');
+  }
+}
+
+// === Parse script ===
+function parseScript(text) {
+  const lines = text.split('\n');
+  const result = [];
+  for (const line of lines) {
+    const trimmed = line.trim();
+    if (!trimmed) continue;
+    if (trimmed.startsWith('タイトル：') || trimmed.startsWith('タイトル:')) {
+      result.push({ type: 'section', title: trimmed.replace(/^タイトル[：:]/, '') });
+      continue;
+    }
+    const match = trimmed.match(/^(\d+)\s*(ルミちゃん|ミライ先生)\s*[（(]([^）)]+)[）)]\s*「(.+)」$/);
+    if (match) {
+      result.push({ type: 'line', num: parseInt(match[1]), character: match[2], expression: match[3], dialogue: match[4], raw: trimmed });
+    }
+  }
+  return result;
+}
+
+function buildPrompt(line) {
+  return basePrompt + `\n${line.num}${line.character}（${line.expression}）「${line.dialogue}」`;
+}
+
+function buildLineText(line) {
+  return `${line.num}${line.character}（${line.expression}）「${line.dialogue}」`;
+}
+
+function guessComposition(line) {
+  const expr = line.expression;
+  const dialogue = line.dialogue;
+  const solo = ['独り言','決意','閃き','ハッとして','落ち込み','青ざめ','反省','安心','ガッツポーズ'];
+  const duo = ['問いかけ','励まし','提案','助言','忠告'];
+  if (solo.some(e => expr.includes(e))) return '1人（推定）';
+  if (duo.some(e => expr.includes(e))) return '2人（推定）';
+  if (dialogue.includes('？') && (dialogue.includes('先生') || dialogue.includes('ルミ'))) return '2人（推定）';
+  return '自動判断';
+}
+
+function renderScriptList() {
+  const list = document.getElementById('scriptList');
+  const search = document.getElementById('searchInput').value.toLowerCase();
+  list.innerHTML = '';
+  for (const item of scriptLines) {
+    if (item.type === 'section') {
+      const div = document.createElement('div');
+      div.className = 'script-item section-header';
+      div.textContent = item.title;
+      list.appendChild(div);
+      continue;
+    }
+    const status = lineStatus[item.num]?.status || 'pending';
+    if (currentFilter !== 'all' && status !== currentFilter) continue;
+    if (search && !item.dialogue.toLowerCase().includes(search) && !item.character.includes(search)) continue;
+    const div = document.createElement('div');
+    div.className = `script-item ${status}`;
+    if (scriptLines.indexOf(item) === currentIndex) div.classList.add('active');
+    const charClass = item.character === 'ミライ先生' ? 'mirai' : '';
+    div.innerHTML = `<span class="line-num">${item.num}</span><span class="char-name ${charClass}">${item.character}</span> 「${item.dialogue.substring(0, 18)}${item.dialogue.length > 18 ? '...' : ''}」`;
+    const idx = scriptLines.indexOf(item);
+    div.onclick = () => { currentIndex = idx; renderDetail(); renderScriptList(); };
+    list.appendChild(div);
+  }
+}
+
+function renderDetail() {
+  const line = scriptLines[currentIndex];
+  if (!line || line.type !== 'line') {
+    const nextLine = scriptLines.findIndex((l, i) => i > currentIndex && l.type === 'line');
+    if (nextLine >= 0) { currentIndex = nextLine; renderDetail(); return; }
+    return;
+  }
+  const status = lineStatus[line.num] || { status: 'pending', note: '', attempts: 0 };
+  const charClass = line.character === 'ミライ先生' ? 'mirai' : 'rumi';
+  const comp = guessComposition(line);
+  document.getElementById('currentLine').innerHTML = `
+    <div class="line-meta">
+      <span class="line-badge">行 ${line.num}</span>
+      <span class="line-progress">全 ${getLastLineNum()} 行中</span>
+      ${status.attempts > 0 ? `<span class="line-attempt">${status.attempts}回目</span>` : ''}
+    </div>
+    <div class="character ${charClass}">${line.character}</div>
+    <div class="expression">${line.expression}</div>
+    <div class="dialogue">「${line.dialogue}」</div>
+  `;
+  document.getElementById('compositionInfo').innerHTML = `
+    <span class="comp-badge">${comp}</span>
+    <span class="comp-badge">${line.character}</span>
+  `;
+  document.getElementById('promptPreview').textContent = buildPrompt(line);
+  document.getElementById('noteInput').value = status.note || '';
+  updateProgress();
+}
+
+function getLastLineNum() {
+  for (let i = scriptLines.length - 1; i >= 0; i--) { if (scriptLines[i].type === 'line') return scriptLines[i].num; }
+  return 0;
+}
+
+function updateProgress() {
+  const total = scriptLines.filter(l => l.type === 'line').length;
+  const done = Object.values(lineStatus).filter(s => s.status === 'done').length;
+  const skipped = Object.values(lineStatus).filter(s => s.status === 'skipped').length;
+  const remaining = total - done - skipped;
+  const pct = total > 0 ? (done / total * 100) : 0;
+  document.getElementById('progressBar').style.width = pct + '%';
+  document.getElementById('progressInfo').textContent = `${done} / ${total}  (${Math.round(pct)}%)`;
+  document.getElementById('statDone').textContent = `完了: ${done}`;
+  document.getElementById('statSkipped').textContent = `スキップ: ${skipped}`;
+  document.getElementById('statRemaining').textContent = `残り: ${remaining}`;
+}
+
+function goToNextPending() {
+  for (let i = currentIndex + 1; i < scriptLines.length; i++) {
+    if (scriptLines[i].type === 'line' && (lineStatus[scriptLines[i].num]?.status || 'pending') === 'pending') {
+      currentIndex = i; renderDetail(); renderScriptList(); return;
+    }
+  }
+  goNext();
+}
+function goNext() {
+  for (let i = currentIndex + 1; i < scriptLines.length; i++) {
+    if (scriptLines[i].type === 'line') { currentIndex = i; renderDetail(); renderScriptList(); return; }
+  }
+  showToast('最後の行です', 'info');
+}
+function goPrev() {
+  for (let i = currentIndex - 1; i >= 0; i--) {
+    if (scriptLines[i].type === 'line') { currentIndex = i; renderDetail(); renderScriptList(); return; }
+  }
+  showToast('最初の行です', 'info');
+}
+
+// === Copy functions (2 types) ===
+function doCopy(text, btn, label, msg) {
+  navigator.clipboard.writeText(text).then(() => {
+    btn.classList.add('copied');
+    const orig = btn.innerHTML;
+    btn.innerHTML = 'Copied!';
+    setTimeout(() => { btn.innerHTML = orig; btn.classList.remove('copied'); }, 1500);
+    const line = scriptLines[currentIndex];
+    if (line?.type === 'line') {
+      if (!lineStatus[line.num]) lineStatus[line.num] = { status: 'pending', note: '', attempts: 0 };
+      lineStatus[line.num].attempts++;
+      saveState();
+      renderDetail();
+    }
+    showToast(msg, 'info');
+  });
+}
+
+function getBasePromptText() {
+  const textarea = document.getElementById('basePrompt');
+  return textarea ? textarea.value : basePrompt;
+}
+
+function copyPrompt(buttonId) {
+  basePrompt = getBasePromptText();
+  doCopy(basePrompt, document.getElementById(buttonId), 'プロンプトのみ', 'プロンプトをコピーしました');
+}
+
+function copyPromptOnly() {
+  copyPrompt('copyPromptBtn');
+}
+function copyLineOnly() {
+  const line = scriptLines[currentIndex];
+  if (!line || line.type !== 'line') return;
+  doCopy(buildLineText(line), document.getElementById('copyLineBtn'), 'テキストのみ', `Line ${line.num} テキストをコピーしました`);
+}
+
+function markOk() {
+  const line = scriptLines[currentIndex];
+  if (!line || line.type !== 'line') return;
+  if (!lineStatus[line.num]) lineStatus[line.num] = { status: 'pending', note: '', attempts: 0 };
+  lineStatus[line.num].status = 'done';
+  lineStatus[line.num].note = document.getElementById('noteInput').value;
+  saveState();
+  showToast(`Line ${line.num} OK`, 'success');
+  goToNextPending();
+}
+function markNg() {
+  const line = scriptLines[currentIndex];
+  if (!line || line.type !== 'line') return;
+  showToast(`Line ${line.num} NG - 再コピーしてください`, 'error');
+}
+function markSkip() {
+  const line = scriptLines[currentIndex];
+  if (!line || line.type !== 'line') return;
+  if (!lineStatus[line.num]) lineStatus[line.num] = { status: 'pending', note: '', attempts: 0 };
+  lineStatus[line.num].status = 'skipped';
+  lineStatus[line.num].note = document.getElementById('noteInput').value;
+  saveState();
+  showToast(`Line ${line.num} スキップ`, 'info');
+  goToNextPending();
+}
+
+function getCurrentLineNum() {
+  const line = scriptLines[currentIndex];
+  return line?.type === 'line' ? line.num : 0;
+}
+
+function syncCurrentNote() {
+  const noteInput = document.getElementById('noteInput');
+  const line = scriptLines[currentIndex];
+  if (!noteInput || !line || line.type !== 'line') return;
+  if (!lineStatus[line.num]) lineStatus[line.num] = { status: 'pending', note: '', attempts: 0 };
+  lineStatus[line.num].note = noteInput.value;
+}
+
+function buildStatePayload() {
+  syncCurrentNote();
+  return {
+    format: 'miraiwork-state',
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    basePrompt: getBasePromptText(),
+    scriptText: window._rawScriptText || '',
+    lineStatus,
+    currentIndex,
+    currentLineNum: getCurrentLineNum(),
+    currentFilter
+  };
+}
+
+function saveState() {
+  localStorage.setItem('miraiwork_state', JSON.stringify(buildStatePayload()));
+}
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem('miraiwork_state')); } catch(e) { return null; }
+}
+
+function normalizeStatePayload(raw) {
+  if (!raw || typeof raw !== 'object') throw new Error('状態データを読み取れませんでした');
+
+  return {
+    basePrompt: typeof raw.basePrompt === 'string' && raw.basePrompt.trim() ? raw.basePrompt : DEFAULT_BASE_PROMPT,
+    scriptText: typeof raw.scriptText === 'string' ? raw.scriptText.replace(/\r\n?/g, '\n') : '',
+    lineStatus: raw.lineStatus && typeof raw.lineStatus === 'object' ? raw.lineStatus : {},
+    currentIndex: Number.isInteger(raw.currentIndex) && raw.currentIndex >= 0 ? raw.currentIndex : 0,
+    currentLineNum: Number.isInteger(raw.currentLineNum) && raw.currentLineNum >= 0 ? raw.currentLineNum : 0,
+    currentFilter: VALID_FILTERS.includes(raw.currentFilter) ? raw.currentFilter : 'all'
+  };
+}
+
+function setSyncStatus(message, isError = false) {
+  const syncStatus = document.getElementById('syncStatus');
+  if (!syncStatus) return;
+  syncStatus.style.display = message ? 'block' : 'none';
+  syncStatus.style.color = isError ? 'var(--accent-ng-light)' : 'var(--gold)';
+  syncStatus.textContent = message || '';
+}
+
+function applyStatePayload(raw, sourceLabel) {
+  const state = normalizeStatePayload(raw);
+  if (!state.scriptText.trim()) throw new Error('台本テキストが入っていません');
+
+  const parsedLines = parseScript(state.scriptText);
+  const lineCount = parsedLines.filter(l => l.type === 'line').length;
+  if (lineCount === 0) throw new Error('読み込める台本行が見つかりませんでした');
+
+  scriptLines = parsedLines;
+  currentIndex = state.currentIndex;
+  if (scriptLines[currentIndex]?.type !== 'line' && state.currentLineNum > 0) {
+    const matchIndex = scriptLines.findIndex(item => item.type === 'line' && item.num === state.currentLineNum);
+    if (matchIndex >= 0) currentIndex = matchIndex;
+  }
+  if (scriptLines[currentIndex]?.type !== 'line') {
+    const firstLineIndex = scriptLines.findIndex(item => item.type === 'line');
+    currentIndex = firstLineIndex >= 0 ? firstLineIndex : 0;
+  }
+
+  lineStatus = state.lineStatus;
+  basePrompt = state.basePrompt;
+  currentFilter = state.currentFilter;
+  window._rawScriptText = state.scriptText;
+
+  const basePromptEl = document.getElementById('basePrompt');
+  const scriptPasteEl = document.getElementById('scriptPaste');
+  const fileStatus = document.getElementById('fileStatus');
+
+  if (basePromptEl) basePromptEl.value = basePrompt;
+  if (scriptPasteEl) scriptPasteEl.value = state.scriptText;
+  if (fileStatus) {
+    fileStatus.style.display = 'block';
+    fileStatus.textContent = `${sourceLabel} - ${lineCount} 行を復元しました`;
+  }
+
+  setSyncStatus(`${sourceLabel} から ${lineCount} 行の状態を復元しました`);
+  saveState();
+  startWork();
+  showToast(`${sourceLabel} から状態を復元しました`, 'success');
+}
+
+function exportStateJson() {
+  const payload = buildStatePayload();
+  if (!payload.scriptText.trim()) {
+    showToast('先に台本を読み込んでください', 'error');
+    return;
+  }
+
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\..+/, '').replace('T', '-');
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `miraiwork-state-${stamp}.json`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showToast('JSONを保存しました', 'success');
+}
+
+function importStateJsonFile(file) {
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const parsed = JSON.parse(e.target.result);
+      applyStatePayload(parsed, file.name);
+    } catch (error) {
+      setSyncStatus('JSONを読み込めませんでした', true);
+      showToast(error.message || 'JSONを読み込めませんでした', 'error');
+    }
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function resetToSetup() {
+  const ok = window.confirm('現在の進捗、読み込み済み台本、共通プロンプトを初期化してトップ画面に戻りますか？');
+  if (!ok) return;
+
+  localStorage.removeItem('miraiwork_state');
+  scriptLines = [];
+  currentIndex = 0;
+  lineStatus = {};
+  basePrompt = DEFAULT_BASE_PROMPT;
+  currentFilter = 'all';
+  window._rawScriptText = '';
+
+  const basePromptEl = document.getElementById('basePrompt');
+  const fileInput = document.getElementById('fileInput');
+  const stateFileInput = document.getElementById('stateFileInput');
+  const fileStatus = document.getElementById('fileStatus');
+  const scriptPaste = document.getElementById('scriptPaste');
+  const searchInput = document.getElementById('searchInput');
+  const noteInput = document.getElementById('noteInput');
+  const promptPreview = document.getElementById('promptPreview');
+
+  if (basePromptEl) basePromptEl.value = DEFAULT_BASE_PROMPT;
+  if (fileInput) fileInput.value = '';
+  if (stateFileInput) stateFileInput.value = '';
+  if (scriptPaste) scriptPaste.value = '';
+  if (fileStatus) {
+    fileStatus.style.display = 'none';
+    fileStatus.textContent = '';
+  }
+  if (searchInput) searchInput.value = '';
+  if (noteInput) noteInput.value = '';
+  if (promptPreview) {
+    promptPreview.textContent = '';
+    promptPreview.style.display = 'none';
+  }
+
+  document.getElementById('scriptList').innerHTML = '';
+  document.getElementById('currentLine').innerHTML = '';
+  document.getElementById('compositionInfo').innerHTML = '';
+  document.getElementById('resumeSection').style.display = 'none';
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === 'all');
+  });
+
+  setSyncStatus('');
+  updateProgress();
+  document.onkeydown = null;
+  document.getElementById('setupScreen').style.display = 'block';
+  document.getElementById('workScreen').style.display = 'none';
+  showToast('トップ画面へ戻りました', 'info');
+}
+
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = `toast show ${type}`;
+  setTimeout(() => { t.className = 'toast'; }, 2000);
+}
+
+function loadScriptText(text, sourceLabel) {
+  const normalizedText = (text || '').replace(/\r\n?/g, '\n');
+  const fileStatus = document.getElementById('fileStatus');
+  const scriptPasteEl = document.getElementById('scriptPaste');
+
+  fileStatus.style.display = 'block';
+  setSyncStatus('');
+  if (!normalizedText.trim()) {
+    fileStatus.textContent = `${sourceLabel} - 台本テキストが空です`;
+    showToast('台本テキストを入れてください', 'error');
+    return false;
+  }
+
+  basePrompt = getBasePromptText();
+  window._rawScriptText = normalizedText;
+  scriptLines = parseScript(normalizedText);
+  lineStatus = {};
+  currentIndex = 0;
+  currentFilter = 'all';
+  if (scriptPasteEl) scriptPasteEl.value = normalizedText;
+
+  const cnt = scriptLines.filter(l => l.type === 'line').length;
+  if (cnt === 0) {
+    fileStatus.textContent = `${sourceLabel} - 読み込める台本行が見つかりませんでした`;
+    showToast('台本の行を認識できませんでした', 'error');
+    return false;
+  }
+
+  fileStatus.textContent = `${sourceLabel} - ${cnt} 行を読み込みました`;
+  saveState();
+  startWork();
+  showToast(`${cnt} 行の台本を読み込みました`, 'success');
+  return true;
+}
+
+function init() {
+  loadTheme();
+  document.querySelectorAll('.theme-toggle').forEach(b => b.onclick = toggleTheme);
+  const basePromptEl = document.getElementById('basePrompt');
+  const scriptPasteEl = document.getElementById('scriptPaste');
+  const stateFileInput = document.getElementById('stateFileInput');
+  basePromptEl.value = DEFAULT_BASE_PROMPT;
+  basePromptEl.oninput = () => { basePrompt = basePromptEl.value; };
+  document.getElementById('setupCopyPromptBtn').onclick = () => copyPrompt('setupCopyPromptBtn');
+  document.getElementById('resetToSetupBtn').onclick = resetToSetup;
+  document.getElementById('pasteScriptBtn').onclick = () => loadScriptText(scriptPasteEl.value, '貼り付けた台本');
+  document.getElementById('importStateBtn').onclick = () => stateFileInput.click();
+  stateFileInput.onchange = () => {
+    if (stateFileInput.files.length > 0) importStateJsonFile(stateFileInput.files[0]);
+    stateFileInput.value = '';
+  };
+  document.getElementById('exportStateBtn').onclick = exportStateJson;
+
+  const fileDrop = document.getElementById('fileDrop');
+  const fileInput = document.getElementById('fileInput');
+  fileDrop.onclick = () => fileInput.click();
+  fileDrop.ondragover = (e) => { e.preventDefault(); fileDrop.classList.add('drag-over'); };
+  fileDrop.ondragleave = () => fileDrop.classList.remove('drag-over');
+  fileDrop.ondrop = (e) => { e.preventDefault(); fileDrop.classList.remove('drag-over'); if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]); };
+  fileInput.onchange = () => { if (fileInput.files.length > 0) handleFile(fileInput.files[0]); };
+
+  const saved = loadState();
+  if (saved?.basePrompt) {
+    basePrompt = saved.basePrompt;
+    basePromptEl.value = basePrompt;
+  }
+  if (saved?.scriptText) {
+    scriptPasteEl.value = saved.scriptText;
+  }
+  if (saved && saved.scriptText) {
+    document.getElementById('resumeSection').style.display = 'block';
+    document.getElementById('resumeBtn').onclick = () => applyStatePayload(saved, '前回のデータ');
+    document.getElementById('resetBtn').onclick = () => {
+      localStorage.removeItem('miraiwork_state');
+      document.getElementById('resumeSection').style.display = 'none';
+      setSyncStatus('');
+    };
+  }
+}
+
+function handleFile(file) {
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    loadScriptText(e.target.result, file.name);
+  };
+  reader.readAsText(file, 'UTF-8');
+}
+
+function startWork() {
+  basePrompt = getBasePromptText();
+  document.getElementById('setupScreen').style.display = 'none';
+  document.getElementById('workScreen').style.display = 'block';
+  if (scriptLines[currentIndex]?.type !== 'line') {
+    for (let i = 0; i < scriptLines.length; i++) { if (scriptLines[i].type === 'line') { currentIndex = i; break; } }
+  }
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === currentFilter);
+  });
+  renderScriptList();
+  renderDetail();
+
+  document.getElementById('copyLineBtn').onclick = copyLineOnly;
+  document.getElementById('copyPromptBtn').onclick = copyPromptOnly;
+  document.getElementById('okBtn').onclick = markOk;
+  document.getElementById('ngBtn').onclick = markNg;
+  document.getElementById('skipBtn').onclick = markSkip;
+  document.getElementById('prevBtn').onclick = goPrev;
+  document.getElementById('nextBtn').onclick = goNext;
+
+  document.getElementById('noteInput').onblur = () => {
+    const line = scriptLines[currentIndex];
+    if (line?.type === 'line') {
+      if (!lineStatus[line.num]) lineStatus[line.num] = { status: 'pending', note: '', attempts: 0 };
+      lineStatus[line.num].note = document.getElementById('noteInput').value;
+      saveState();
+    }
+  };
+  document.getElementById('togglePrompt').onclick = () => {
+    const el = document.getElementById('promptPreview');
+    el.style.display = el.style.display === 'none' ? 'block' : 'none';
+  };
+  document.getElementById('searchInput').oninput = renderScriptList;
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentFilter = btn.dataset.filter;
+      renderScriptList();
+    };
+  });
+
+  document.onkeydown = handleGlobalKeydown;
+}
+
+init();
+</script>
+</body>
+</html>
