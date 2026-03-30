@@ -122,20 +122,28 @@
     letter-spacing: 0.5px;
   }
   .theme-toggle {
-    background: var(--bg-elevated);
-    border: 1px solid var(--border);
-    border-radius: 20px;
-    padding: 5px 14px;
-    font-size: 11px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,169,110,0.4);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
     font-family: inherit;
-    color: var(--text-secondary);
+    color: var(--gold-light);
     cursor: pointer;
     transition: all 0.2s;
-    letter-spacing: 0.3px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
   }
   .theme-toggle:hover {
-    border-color: var(--border-hover);
+    background: rgba(201,169,110,0.22);
+    border-color: var(--gold);
     color: var(--text-primary);
+  }
+  .theme-toggle:active {
+    transform: scale(0.97);
   }
   .header-reset {
     background: rgba(179,86,86,0.1);
@@ -410,6 +418,57 @@
     letter-spacing: 0.3px;
   }
 
+  /* === Next lines preview === */
+  .next-lines {
+    margin-top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .next-line-item {
+    padding: 12px 18px;
+    background: var(--bg-elevated);
+    border-radius: 8px;
+    border-left: 3px solid var(--border);
+    opacity: 0.4;
+    transition: opacity 0.2s, border-color 0.2s;
+  }
+  .next-line-item:hover {
+    opacity: 0.65;
+  }
+  .next-line-item.active {
+    opacity: 1;
+    border-left-color: var(--gold);
+  }
+  .next-line-item .nl-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .next-line-item .nl-num {
+    font-size: 10px;
+    font-weight: 400;
+    color: var(--text-muted);
+  }
+  .next-line-item .nl-char {
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .next-line-item .nl-char.rumi { color: var(--rumi-color); }
+  .next-line-item .nl-char.mirai { color: var(--mirai-color); }
+  .next-line-item .nl-expr {
+    font-size: 10px;
+    color: var(--text-muted);
+    font-weight: 300;
+  }
+  .next-line-item .nl-dialogue {
+    font-size: 15px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    line-height: 1.6;
+  }
+
   /* === Composition badges === */
   .composition-info {
     display: flex;
@@ -427,7 +486,52 @@
     color: var(--text-secondary);
   }
 
-  /* === Copy buttons (3 types) === */
+  /* === Line count selector === */
+  .line-count-selector {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .line-count-selector .label {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-muted);
+    letter-spacing: 0.3px;
+  }
+  .line-count-btn {
+    width: 36px;
+    height: 36px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    font-size: 14px;
+    font-weight: 500;
+    font-family: inherit;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .line-count-btn:hover {
+    border-color: var(--border-hover);
+    background: var(--bg-elevated);
+  }
+  .line-count-btn.active {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    color: var(--gold);
+  }
+  .line-count-preview {
+    font-size: 11px;
+    font-weight: 300;
+    color: var(--text-muted);
+    margin-left: 8px;
+  }
+
+  /* === Copy buttons === */
   .copy-actions {
     display: flex;
     gap: 10px;
@@ -498,7 +602,7 @@
     flex-wrap: wrap;
   }
   .btn {
-    padding: 10px 22px;
+    padding: 10px 18px;
     border: 1px solid var(--border);
     border-radius: 8px;
     font-size: 13px;
@@ -515,23 +619,34 @@
     letter-spacing: 0.3px;
   }
   .btn:hover { border-color: var(--border-hover); background: var(--bg-elevated); }
-  .btn:active { transform: scale(0.98); }
-  .btn-ok {
-    background: rgba(90,158,124,0.1);
-    border-color: rgba(90,158,124,0.3);
+  .btn:active { transform: scale(0.97); }
+
+  /* ナビゲーション行 */
+  .nav-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+    align-items: center;
+  }
+  .btn-nav {
+    color: var(--text-secondary);
+    padding: 10px 20px;
+  }
+  .btn-done {
+    flex: 1;
+    background: rgba(90,158,124,0.12);
+    border: 1px solid rgba(90,158,124,0.35);
     color: var(--accent-ok-light);
-    padding: 10px 28px;
+    font-weight: 500;
+    font-size: 14px;
+    padding: 12px 20px;
   }
-  .btn-ok:hover { background: rgba(90,158,124,0.18); border-color: var(--accent-ok); }
-  .btn-ng {
-    background: rgba(179,86,86,0.1);
-    border-color: rgba(179,86,86,0.3);
-    color: var(--accent-ng-light);
-    padding: 10px 28px;
+  .btn-done:hover { background: rgba(90,158,124,0.2); border-color: var(--accent-ok); }
+  .btn-skip {
+    color: var(--text-muted);
+    font-size: 12px;
+    padding: 10px 14px;
   }
-  .btn-ng:hover { background: rgba(179,86,86,0.18); border-color: var(--accent-ng); }
-  .btn-skip { color: var(--text-muted); }
-  .btn-nav { color: var(--text-muted); }
 
   /* === Notes === */
   .notes-section { margin-bottom: 16px; }
@@ -839,7 +954,7 @@
     <div class="header-actions">
       <button class="header-export" id="exportStateBtn">JSON保存</button>
       <button class="header-reset" id="resetToSetupBtn">初期化</button>
-      <button class="theme-toggle" id="themeToggleWork">Light Mode</button>
+      <button class="theme-toggle" id="themeToggleWork">☀ Light Mode</button>
     </div>
   </div>
 
@@ -872,11 +987,20 @@
       <div class="current-line" id="currentLine"></div>
       <div class="composition-info" id="compositionInfo"></div>
 
+      <!-- Line Count Selector -->
+      <div class="line-count-selector">
+        <span class="label">コピー行数:</span>
+        <button class="line-count-btn active" data-count="1">1</button>
+        <button class="line-count-btn" data-count="2">2</button>
+        <button class="line-count-btn" data-count="3">3</button>
+        <span class="line-count-preview" id="lineCountPreview"></span>
+      </div>
+
       <!-- Copy Buttons -->
       <div class="copy-actions">
         <button class="btn-copy-type btn-copy-line" id="copyLineBtn">
           テキストのみ
-          <span class="sub">現在の行をコピー</span>
+          <span class="sub">選択行数分コピー</span>
         </button>
         <button class="btn-copy-type btn-copy-prompt" id="copyPromptBtn">
           プロンプトのみ
@@ -884,10 +1008,9 @@
         </button>
       </div>
 
-      <div class="actions">
+      <div class="nav-actions">
         <button class="btn btn-nav" id="prevBtn">&#9664; 前へ</button>
-        <button class="btn btn-ok" id="okBtn">OK - 次へ</button>
-        <button class="btn btn-ng" id="ngBtn">NG - 再生成</button>
+        <button class="btn btn-done" id="okBtn">✓ 完了にして次へ</button>
         <button class="btn btn-skip" id="skipBtn">スキップ</button>
         <button class="btn btn-nav" id="nextBtn">次へ &#9654;</button>
       </div>
@@ -1066,6 +1189,7 @@ let currentIndex = 0;
 let lineStatus = {};
 let basePrompt = DEFAULT_BASE_PROMPT;
 let currentFilter = 'all';
+let copyLineCount = 1;
 const VALID_FILTERS = ['all', 'pending', 'done', 'skipped'];
 
 function handleGlobalKeydown(e) {
@@ -1084,21 +1208,28 @@ function handleGlobalKeydown(e) {
 }
 
 // === Theme ===
-function toggleTheme() {
-  const current = document.documentElement.getAttribute('data-theme');
-  const next = current === 'light' ? 'dark' : 'light';
-  document.documentElement.setAttribute('data-theme', next === 'dark' ? '' : next);
-  if (next === 'dark') document.documentElement.removeAttribute('data-theme');
-  const label = next === 'dark' ? 'Light Mode' : 'Dark Mode';
+function isLightMode() {
+  return document.documentElement.getAttribute('data-theme') === 'light';
+}
+function applyTheme(mode) {
+  if (mode === 'light') {
+    document.documentElement.setAttribute('data-theme', 'light');
+  } else {
+    document.documentElement.removeAttribute('data-theme');
+  }
+  const label = mode === 'light' ? '🌙 Dark Mode' : '☀ Light Mode';
   document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = label);
+}
+function toggleTheme(e) {
+  e.preventDefault();
+  e.stopPropagation();
+  const next = isLightMode() ? 'dark' : 'light';
+  applyTheme(next);
   localStorage.setItem('miraiwork_theme', next);
 }
 function loadTheme() {
   const saved = localStorage.getItem('miraiwork_theme') || 'dark';
-  if (saved === 'light') {
-    document.documentElement.setAttribute('data-theme', 'light');
-    document.querySelectorAll('.theme-toggle').forEach(b => b.textContent = 'Dark Mode');
-  }
+  applyTheme(saved);
 }
 
 // === Parse script ===
@@ -1126,6 +1257,35 @@ function buildPrompt(line) {
 
 function buildLineText(line) {
   return `${line.num}${line.character}（${line.expression}）「${line.dialogue}」`;
+}
+
+function getNextLines(count) {
+  const lines = [];
+  let found = 0;
+  for (let i = currentIndex; i < scriptLines.length && found < count; i++) {
+    if (scriptLines[i].type === 'line') {
+      lines.push(scriptLines[i]);
+      found++;
+    }
+  }
+  return lines;
+}
+
+function buildMultiLineText(count) {
+  const lines = getNextLines(count);
+  return lines.map(l => buildLineText(l)).join('\n');
+}
+
+function updateLineCountPreview() {
+  const preview = document.getElementById('lineCountPreview');
+  if (!preview) return;
+  const lines = getNextLines(copyLineCount);
+  if (lines.length <= 1) {
+    preview.textContent = '';
+  } else {
+    const nums = lines.map(l => l.num);
+    preview.textContent = `→ Line ${nums[0]}〜${nums[nums.length - 1]}`;
+  }
 }
 
 function guessComposition(line) {
@@ -1175,6 +1335,32 @@ function renderDetail() {
   const status = lineStatus[line.num] || { status: 'pending', note: '', attempts: 0 };
   const charClass = line.character === 'ミライ先生' ? 'mirai' : 'rumi';
   const comp = guessComposition(line);
+  // Build next lines preview (show up to 2 upcoming lines, highlight based on copyLineCount)
+  const nextLines = [];
+  let found = 0;
+  for (let i = currentIndex + 1; i < scriptLines.length && found < 2; i++) {
+    if (scriptLines[i].type === 'line') {
+      nextLines.push(scriptLines[i]);
+      found++;
+    }
+  }
+  let nextLinesHTML = '';
+  if (nextLines.length > 0) {
+    nextLinesHTML = '<div class="next-lines">' + nextLines.map((nl, idx) => {
+      const nlCharClass = nl.character === 'ミライ先生' ? 'mirai' : 'rumi';
+      // idx+1 because index 0 = 2nd line (1st extra), active if within copyLineCount-1
+      const isActive = (idx + 1) < copyLineCount;
+      return `<div class="next-line-item${isActive ? ' active' : ''}">
+        <div class="nl-header">
+          <span class="nl-num">${nl.num}</span>
+          <span class="nl-char ${nlCharClass}">${nl.character}</span>
+          <span class="nl-expr">${nl.expression}</span>
+        </div>
+        <div class="nl-dialogue">「${nl.dialogue}」</div>
+      </div>`;
+    }).join('') + '</div>';
+  }
+
   document.getElementById('currentLine').innerHTML = `
     <div class="line-meta">
       <span class="line-badge">行 ${line.num}</span>
@@ -1184,6 +1370,7 @@ function renderDetail() {
     <div class="character ${charClass}">${line.character}</div>
     <div class="expression">${line.expression}</div>
     <div class="dialogue">「${line.dialogue}」</div>
+    ${nextLinesHTML}
   `;
   document.getElementById('compositionInfo').innerHTML = `
     <span class="comp-badge">${comp}</span>
@@ -1192,6 +1379,7 @@ function renderDetail() {
   document.getElementById('promptPreview').textContent = buildPrompt(line);
   document.getElementById('noteInput').value = status.note || '';
   updateProgress();
+  updateLineCountPreview();
 }
 
 function getLastLineNum() {
@@ -1267,18 +1455,36 @@ function copyPromptOnly() {
 function copyLineOnly() {
   const line = scriptLines[currentIndex];
   if (!line || line.type !== 'line') return;
-  doCopy(buildLineText(line), document.getElementById('copyLineBtn'), 'テキストのみ', `Line ${line.num} テキストをコピーしました`);
+  const lines = getNextLines(copyLineCount);
+  const text = lines.map(l => buildLineText(l)).join('\n');
+  const nums = lines.map(l => l.num);
+  const label = nums.length === 1 ? `Line ${nums[0]}` : `Line ${nums[0]}〜${nums[nums.length-1]}`;
+  doCopy(text, document.getElementById('copyLineBtn'), 'テキストのみ', `${label} テキストをコピーしました`);
 }
 
 function markOk() {
   const line = scriptLines[currentIndex];
   if (!line || line.type !== 'line') return;
-  if (!lineStatus[line.num]) lineStatus[line.num] = { status: 'pending', note: '', attempts: 0 };
-  lineStatus[line.num].status = 'done';
-  lineStatus[line.num].note = document.getElementById('noteInput').value;
+  const targetLines = getNextLines(copyLineCount);
+  const note = document.getElementById('noteInput').value;
+  targetLines.forEach(l => {
+    if (!lineStatus[l.num]) lineStatus[l.num] = { status: 'pending', note: '', attempts: 0 };
+    lineStatus[l.num].status = 'done';
+    lineStatus[l.num].note = note;
+  });
   saveState();
-  showToast(`Line ${line.num} OK`, 'success');
-  goToNextPending();
+  const nums = targetLines.map(l => l.num);
+  const label = nums.length === 1 ? `Line ${nums[0]}` : `Line ${nums[0]}〜${nums[nums.length-1]}`;
+  showToast(`${label} 完了`, 'success');
+  // Jump past all completed lines
+  const lastNum = nums[nums.length - 1];
+  for (let i = 0; i < scriptLines.length; i++) {
+    if (scriptLines[i].type === 'line' && scriptLines[i].num > lastNum) {
+      const s = lineStatus[scriptLines[i].num]?.status || 'pending';
+      if (s === 'pending') { currentIndex = i; renderDetail(); renderScriptList(); return; }
+    }
+  }
+  goNext();
 }
 function markNg() {
   const line = scriptLines[currentIndex];
@@ -1525,7 +1731,9 @@ function loadScriptText(text, sourceLabel) {
 
 function init() {
   loadTheme();
-  document.querySelectorAll('.theme-toggle').forEach(b => b.onclick = toggleTheme);
+  document.querySelectorAll('.theme-toggle').forEach(b => {
+    b.addEventListener('click', toggleTheme);
+  });
   const basePromptEl = document.getElementById('basePrompt');
   const scriptPasteEl = document.getElementById('scriptPaste');
   const stateFileInput = document.getElementById('stateFileInput');
@@ -1591,8 +1799,19 @@ function startWork() {
 
   document.getElementById('copyLineBtn').onclick = copyLineOnly;
   document.getElementById('copyPromptBtn').onclick = copyPromptOnly;
+
+  // Line count selector
+  document.querySelectorAll('.line-count-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('.line-count-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      copyLineCount = parseInt(btn.dataset.count);
+      updateLineCountPreview();
+      renderDetail();
+    };
+  });
   document.getElementById('okBtn').onclick = markOk;
-  document.getElementById('ngBtn').onclick = markNg;
+  // ngBtn removed
   document.getElementById('skipBtn').onclick = markSkip;
   document.getElementById('prevBtn').onclick = goPrev;
   document.getElementById('nextBtn').onclick = goNext;
