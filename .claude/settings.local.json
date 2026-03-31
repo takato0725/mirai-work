@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(powershell.exe -Command \"[System.Net.NetworkCredential]::new\\('''', \\(Get-StoredCredential -Target ''git:https://github.com'' -AsCredentialObject -ErrorAction SilentlyContinue\\)?.SecurePassword\\).Password\")",
+      "Bash(powershell.exe -Command \"Get-CredentialFromVault -TargetName ''''git:https://github.com''''\")",
+      "Bash(powershell.exe -Command '\\(New-Object System.Security.Principal.WindowsIdentity\\([System.Security.Principal.WindowsIdentity]::GetCurrent\\(\\).Name\\)\\)')",
+      "Bash(powershell.exe -Command \":*)",
+      "Bash(git credential-manager:*)",
+      "Bash(git-credential-manager --version)",
+      "Bash(printf \"protocol=https\\\\nhost=github.com\\\\n\")",
+      "Bash(git credential:*)"
+    ]
+  }
+}

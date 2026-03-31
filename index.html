@@ -110,10 +110,22 @@
     gap: 10px;
   }
   .header h1 {
-    font-size: 16px;
-    font-weight: 500;
+    font-size: 22px;
+    font-weight: 700;
     color: var(--gold);
-    letter-spacing: 2px;
+    letter-spacing: 3px;
+  }
+  .header-subtitle {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+  .header-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
   }
   .header .progress-info {
     font-size: 12px;
@@ -146,11 +158,12 @@
     transform: scale(0.97);
   }
   .header-reset {
-    background: rgba(179,86,86,0.1);
-    border: 1px solid rgba(179,86,86,0.28);
-    border-radius: 20px;
-    padding: 5px 14px;
-    font-size: 11px;
+    background: rgba(179,86,86,0.12);
+    border: 1px solid rgba(179,86,86,0.35);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
     font-family: inherit;
     color: var(--accent-ng-light);
     cursor: pointer;
@@ -158,16 +171,17 @@
     letter-spacing: 0.3px;
   }
   .header-reset:hover {
-    background: rgba(179,86,86,0.16);
+    background: rgba(179,86,86,0.22);
     border-color: var(--accent-ng);
-    color: var(--text-primary);
   }
+  .header-reset:active { transform: scale(0.97); }
   .header-export {
     background: rgba(201,169,110,0.12);
-    border: 1px solid rgba(201,169,110,0.28);
-    border-radius: 20px;
-    padding: 5px 14px;
-    font-size: 11px;
+    border: 1px solid rgba(201,169,110,0.35);
+    border-radius: 8px;
+    padding: 8px 18px;
+    font-size: 13px;
+    font-weight: 500;
     font-family: inherit;
     color: var(--gold-light);
     cursor: pointer;
@@ -175,10 +189,10 @@
     letter-spacing: 0.3px;
   }
   .header-export:hover {
-    background: rgba(201,169,110,0.18);
+    background: rgba(201,169,110,0.22);
     border-color: var(--gold);
-    color: var(--text-primary);
   }
+  .header-export:active { transform: scale(0.97); }
 
   /* === Progress bar === */
   .progress-bar-container {
@@ -914,8 +928,8 @@
     <p class="setup-step-note">ファイル選択でも、メモからの貼り付けでも始められます。読み込むとそのまま作業画面を開きます。</p>
     <div class="file-drop" id="fileDrop">
       <div class="icon">&#128196;</div>
-      <div class="label">台本テキストファイルをドロップ、またはクリックして選択</div>
-      <input type="file" id="fileInput" accept=".txt,.csv">
+      <div class="label">台本（.txt）または進捗JSON（.json）をドロップ、またはクリックして選択</div>
+      <input type="file" id="fileInput" accept=".txt,.csv,.json">
     </div>
     <div id="fileStatus" style="font-size:12px; color:var(--gold); display:none; font-weight:400;"></div>
     <div class="setup-source-divider">または</div>
@@ -948,12 +962,15 @@
 <div id="workScreen" style="display:none;">
   <div class="header">
     <div class="header-left">
-      <h1>ミライワーク</h1>
+      <div class="header-title-block">
+        <h1>ミライワーク</h1>
+        <span class="header-subtitle">台本から画像制作</span>
+      </div>
       <span class="progress-info" id="progressInfo"></span>
     </div>
     <div class="header-actions">
-      <button class="header-export" id="exportStateBtn">JSON保存</button>
-      <button class="header-reset" id="resetToSetupBtn">初期化</button>
+      <button class="header-export" id="exportStateBtn" onclick="exportStateJson()">JSON保存</button>
+      <button class="header-reset" id="resetToSetupBtn" onclick="resetToSetup()">初期化</button>
       <button class="theme-toggle" id="themeToggleWork">☀ Light Mode</button>
     </div>
   </div>
@@ -1243,7 +1260,11 @@ function parseScript(text) {
       result.push({ type: 'section', title: trimmed.replace(/^タイトル[：:]/, '') });
       continue;
     }
-    const match = trimmed.match(/^(\d+)\s*(ルミちゃん|ミライ先生)\s*[（(]([^）)]+)[）)]\s*「(.+)」$/);
+    // フォーマット1: 1ルミちゃん（表情）「セリフ」 または 1→ルミちゃん（表情）「セリフ」
+    const match1 = trimmed.match(/^(\d+)\s*[→>\-]?\s*(ルミちゃん|ミライ先生)\s*[（(]([^）)]+)[）)]\s*「(.+)」$/);
+    // フォーマット2: ルミちゃん（表情）1「セリフ」
+    const match2 = trimmed.match(/^(ルミちゃん|ミライ先生)\s*[（(]([^）)]+)[）)]\s*(\d+)\s*「(.+)」$/);
+    const match = match1 || (match2 && [null, match2[3], match2[1], match2[2], match2[4]]);
     if (match) {
       result.push({ type: 'line', num: parseInt(match[1]), character: match[2], expression: match[3], dialogue: match[4], raw: trimmed });
     }
@@ -1636,8 +1657,6 @@ function importStateJsonFile(file) {
 }
 
 function resetToSetup() {
-  const ok = window.confirm('現在の進捗、読み込み済み台本、共通プロンプトを初期化してトップ画面に戻りますか？');
-  if (!ok) return;
 
   localStorage.removeItem('miraiwork_state');
   scriptLines = [];
@@ -1671,10 +1690,10 @@ function resetToSetup() {
     promptPreview.style.display = 'none';
   }
 
-  document.getElementById('scriptList').innerHTML = '';
-  document.getElementById('currentLine').innerHTML = '';
-  document.getElementById('compositionInfo').innerHTML = '';
-  document.getElementById('resumeSection').style.display = 'none';
+  const sl = document.getElementById('scriptList'); if (sl) sl.innerHTML = '';
+  const cl = document.getElementById('currentLine'); if (cl) cl.innerHTML = '';
+  const ci = document.getElementById('compositionInfo'); if (ci) ci.innerHTML = '';
+  const rs = document.getElementById('resumeSection'); if (rs) rs.style.display = 'none';
   document.querySelectorAll('.filter-btn').forEach(btn => {
     btn.classList.toggle('active', btn.dataset.filter === 'all');
   });
@@ -1779,15 +1798,21 @@ function init() {
 function handleFile(file) {
   const reader = new FileReader();
   reader.onload = (e) => {
-    loadScriptText(e.target.result, file.name);
+    if (file.name.endsWith('.json')) {
+      importStateJsonFile(file);
+    } else {
+      loadScriptText(e.target.result, file.name);
+    }
   };
   reader.readAsText(file, 'UTF-8');
 }
 
 function startWork() {
-  basePrompt = getBasePromptText();
-  document.getElementById('setupScreen').style.display = 'none';
-  document.getElementById('workScreen').style.display = 'block';
+  try { basePrompt = getBasePromptText(); } catch(e) {}
+  const setup = document.getElementById('setupScreen');
+  const work = document.getElementById('workScreen');
+  if (setup) setup.style.display = 'none';
+  if (work) work.style.display = 'block';
   if (scriptLines[currentIndex]?.type !== 'line') {
     for (let i = 0; i < scriptLines.length; i++) { if (scriptLines[i].type === 'line') { currentIndex = i; break; } }
   }
